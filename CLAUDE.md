@@ -61,7 +61,7 @@ section (what the AI did, what it got wrong, how it was checked).
 
 - Code, names, commits, ADRs and postmortems in English. Conversation, `docs/problems.md`,
   the scenarios, the glossary, the reading guide and the roadmap in Brazilian Portuguese.
-- Fixed stack: Java 21, Spring Boot, PostgreSQL, Docker, GitHub Actions. Go, Python and
+- Fixed stack: Java 25, Maven, Spring Boot, PostgreSQL, Docker, GitHub Actions. Go, Python and
   Angular only where a problem asks for them. Everything else is decided problem by
   problem.
 - **Commits follow Conventional Commits** (`feat:`, `fix:`, `docs:`, `test:`, `chore:` …).

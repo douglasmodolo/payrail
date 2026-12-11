@@ -29,9 +29,9 @@ um problema termina.**
 
 | Problema | O que entra | Para que serve no payrail | Estado |
 |---|---|---|---|
-| P1 | Java 21, Spring Boot | Núcleo da API de contas | Fixo |
+| P1 | Java 25, Spring Boot | Núcleo da API de contas | Fixo |
 | P1 | OpenAPI 3.0 | Contrato da API | Fixo |
-| P1 | Ferramenta de build | Compilar, testar, empacotar | Decisão sua (Maven, Gradle) |
+| P1 | Maven | Compilar, testar, empacotar | Fixo |
 | P1 | JUnit 5 | Testes automatizados | Fixo na prática: é o padrão do ecossistema |
 | P1 | Teste contra o contrato | Falhar quando a API diverge do OpenAPI | Decisão sua |
 | P1 | Diagrama C4 | Contexto e containers do sistema | Decisão sua (Structurizr, PlantUML, Mermaid) |
@@ -113,7 +113,7 @@ um problema termina.**
 | P33 | Documento de design | Propor a separação para ser contestada | Fixo |
 | P34 | — | O assunto é a técnica | — |
 | P35 | Biblioteca de resiliência | Proteger contra a dependência lenta | Decisão sua (Resilience4j é a mais comum no Spring) |
-| P35 | Modelos de thread do Java | Comparar capacidade com a dependência lenta | Fixo (Java 21) |
+| P35 | Modelos de thread do Java | Comparar capacidade com a dependência lenta | Fixo (Java 25) |
 | P36 | Kubernetes local | Orquestrar, reiniciar, escalar, trocar versão | Fixo; ferramenta do cluster é decisão sua (kind, k3d) |
 | P36 | Empacotamento dos manifestos | Subir tudo com um comando | Decisão sua (Helm, Kustomize) |
 | P37 | Feature flags | Ligar código para uma fração do tráfego | Decisão sua (OpenFeature, Unleash) |
@@ -139,7 +139,7 @@ um problema termina.**
 
 | Tecnologia | Primeiro problema |
 |---|---|
-| Java 21, Spring Boot, OpenAPI | P1 |
+| Java 25, Maven, Spring Boot, OpenAPI | P1 |
 | Docker, PostgreSQL | P4 |
 | GitHub Actions | P6 |
 | OpenTelemetry; NoSQL de documento e busca (logs) | P11 |

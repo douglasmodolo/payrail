@@ -16,5 +16,5 @@ or under failure, and recorded with its trade-offs.
 
 ## Stack decided up front
 
-Java 21 · Spring Boot · PostgreSQL · Docker · GitHub Actions. Go, Python and Angular where
+Java 25 · Maven · Spring Boot · PostgreSQL · Docker · GitHub Actions. Go, Python and Angular where
 a problem asks for them. Everything else is decided problem by problem.

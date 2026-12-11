@@ -49,7 +49,7 @@ quando ela for atacada.
 
 ## Decisões já tomadas (fora de discussão)
 
-- **Java 21 + Spring Boot** no núcleo do sistema.
+- **Java 25 + Spring Boot** no núcleo do sistema, com **Maven** como ferramenta de build.
 - **PostgreSQL** como banco principal.
 - **Docker e GitHub Actions** para rodar e integrar.
 - **Kafka** para mensageria, a partir do P17.
