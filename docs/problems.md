@@ -24,7 +24,8 @@ Nenhum problema diz qual técnica usar. Se você travar, peça ajuda.
    e o que ela custa.
 4. Implemente e prove com o "pronto quando".
 5. Se a prova contradisser a decisão, escreva um ADR novo dizendo o que mudou e por quê.
-6. Termos novos que apareceram entram no [glossário](glossary.md), escritos por você.
+6. Termos novos que apareceram entram no [glossário](glossary.md): eu rascunho, você revisa
+   e corrige.
 7. Se algum [cenário de incidente](scenarios.md) ficou liberado por este problema, rode-o.
 
 ## Régua de aprendizado (por assunto)
@@ -51,6 +52,7 @@ quando ela for atacada.
 - **Java 21 + Spring Boot** no núcleo do sistema.
 - **PostgreSQL** como banco principal.
 - **Docker e GitHub Actions** para rodar e integrar.
+- **Kafka** para mensageria, a partir do P17.
 - Outras linguagens só onde um problema pede: **Go** (notificador, P17), **Python**
   (avaliação do agente, P24) e **Angular** (tela do analista, P22).
 - **Código, nomes, commits e ADRs em inglês.** Este documento fica em português.
@@ -95,7 +97,9 @@ quando ela for atacada.
     uma mensagem que diz o porquê;
   - um teste gera milhares de entradas variadas (não só exemplos escritos à mão), e nenhuma
     chave válida é recusada, nem duas formas da mesma chave apontam para contas diferentes;
-  - uma chave nunca pertence a duas contas.
+  - uma chave nunca pertence a duas contas;
+  - todos os erros da API seguem um formato único, descrito no contrato OpenAPI, com o
+    código HTTP adequado a cada caso.
 - **Não precisa:** integração com um diretório de chaves externo.
 
 ### P4. Roda em qualquer máquina
@@ -116,7 +120,8 @@ quando ela for atacada.
 ### P6. A main nunca quebra
 - **Situação:** nenhum código entra na branch principal sem compilar e passar nos testes.
 - **Pronto quando:** todo PR roda build e testes automaticamente, e um PR com teste
-  quebrado não consegue ser mergeado.
+  quebrado não consegue ser mergeado. Um PR que adiciona uma dependência com
+  vulnerabilidade conhecida e grave também é barrado.
 - **Não precisa:** deploy automático (fica pra Etapa 7).
 
 ### P7. Um revisor que não cansa
@@ -164,11 +169,14 @@ quando ela for atacada.
 ### P11. Enxergar o sistema
 - **Situação:** ninguém sabe o que o sistema está fazendo agora: quantas transferências
   por minuto, quantas falham, quanto demoram.
-- **Restrição:** a instrumentação usa OpenTelemetry.
+- **Restrição:** a instrumentação usa OpenTelemetry. Os logs ficam num banco de busca
+  (OpenSearch ou Elasticsearch).
 - **Pronto quando:**
   - existe um painel com métricas de negócio (transferências por minuto, falhas) e
     técnicas (latência, erros, uso do banco);
   - os logs são estruturados, e dá pra achar todas as linhas de uma mesma requisição;
+  - você acha essas linhas consultando o banco de logs direto, pela API dele, sem passar
+    pelo painel, e explica como ele guardou e indexou cada linha;
   - o painel sobe junto com o resto, no mesmo comando do P4.
 - **Não precisa:** rastreamento entre serviços (fica para o P38) nem alertas (P39).
 
@@ -189,6 +197,8 @@ quando ela for atacada.
 ### P13. Todo mundo consulta o saldo toda hora
 - **Situação:** o aplicativo consulta o saldo cada vez que abre, e isso é a maior parte do
   tráfego. É preciso reduzir a carga no banco.
+- **Restrição:** o cache fica fora da aplicação, num banco chave-valor, e todo valor
+  guardado nele expira sozinho depois de um tempo.
 - **Pronto quando:** você mostra a carga no banco antes e depois, e escreveu quando o saldo
   exibido pode estar desatualizado, por quanto tempo e por que isso é aceitável (ou não é)
   em cada tela.
@@ -223,12 +233,17 @@ quando ela for atacada.
 ### P16. Dado sensível ilegível
 - **Situação:** o payrail guarda dados pessoais dos clientes. Quem conseguir uma cópia do
   banco ou de um backup não pode ler esses dados, e a chave que os protege não pode ficar
-  junto com eles.
+  junto com eles. A lei (LGPD) dá ao cliente o direito de pedir a eliminação dos dados
+  pessoais, mas o histórico financeiro não pode ser alterado e precisa ser guardado por
+  anos.
 - **Restrição:** as chaves ficam no KMS, rodando no LocalStack. Os recursos são criados com
   Terraform.
 - **Pronto quando:** um dump do banco mostra os dados sensíveis ilegíveis, e a aplicação
   lê e grava normalmente. Trocar a chave (rotação) não perde nenhum dado. O ADR diz o que é
   cifrado, o que não é e por quê (por exemplo: como achar uma conta pela chave CPF do P3).
+  Depois que um cliente pede a eliminação dos dados pessoais, nenhum dado pessoal dele é
+  legível em lugar nenhum, inclusive em backups e logs, e o histórico financeiro continua
+  íntegro: saldos e extratos batem como antes.
 - **Não precisa:** AWS de verdade.
 
 ---
@@ -240,8 +255,8 @@ quando ela for atacada.
   transferência mais lenta, e nenhuma notificação se perde se o serviço que notifica
   estiver fora do ar. Um lojista também pode cadastrar um endereço HTTP próprio para ser
   avisado de cada transferência que recebe.
-- **Restrição:** use Kafka, RabbitMQ ou SQS (no LocalStack). Qual e por quê é decisão sua.
-  O notificador é um serviço separado, escrito em Go.
+- **Restrição:** a mensageria é Kafka. O ADR explica o que ele custa e o que RabbitMQ ou SQS
+  fariam diferente aqui. O notificador é um serviço separado, escrito em Go.
 - **Pronto quando:**
   - você derruba o notificador, faz 1.000 transferências e sobe ele de novo: as 1.000
     notificações chegam;
@@ -269,7 +284,8 @@ quando ela for atacada.
   transferências.
 - **Pronto quando:** você roda uma carga pesada de relatórios ao mesmo tempo que
   transferências, e o p99 da transferência não piora além de uma meta definida por você.
-  O ADR compara pelo menos uma opção relacional com uma não relacional.
+  Pelo menos uma opção relacional e uma não relacional foram implementadas e medidas sob
+  a mesma carga, e o ADR compara as duas com os números.
 
 ### P21. Sinais em tempo real
 - **Situação:** as regras de fraude (Etapa 4) precisam de sinais como "quantas
@@ -380,6 +396,10 @@ chamada.
 - **Pronto quando:**
   - você planta divergências e o job acha todas;
   - você mata o job no meio e ele retoma sem reprocessar o que já foi feito;
+  - o fechamento também confere o payrail com um arquivo diário de um banco parceiro
+    (gerado por você), e divergências plantadas dos dois lados são encontradas: o que só
+    existe no payrail, o que só existe no arquivo e o que existe nos dois com valor
+    diferente;
   - você mediu o tempo total e explica onde ele é gasto.
 
 ### P30. Comprovantes e extratos em PDF
@@ -419,8 +439,14 @@ chamada.
 - **Situação:** a parte de risco e antifraude (Etapa 4) precisa evoluir e fazer deploy sem
   depender do resto do sistema.
 - **Restrição:** a chamada síncrona entre os serviços usa gRPC. O ADR compara com REST.
-- **Pronto quando:** são dois serviços com deploy independente e dados próprios, e o ADR
-  lista com honestidade o que **piorou** com a separação.
+- **Pronto quando:**
+  - antes de separar, existe um documento de design propondo a mudança, escrito para outra
+    pessoa ler e contestar; as objeções e respostas ficam registradas nele;
+  - são dois serviços com deploy independente e dados próprios, e o ADR lista com
+    honestidade o que **piorou** com a separação;
+  - uma mudança num serviço que quebraria o outro é barrada por um teste antes do merge;
+  - uma mudança incompatível na API pública convive com os clientes que ainda usam a
+    versão antiga.
 
 ### P34. Uma operação, dois serviços
 - **Situação:** depois da separação, uma transferência depende de passos em mais de um
@@ -447,6 +473,9 @@ chamada.
   - todo o sistema sobe no cluster local com um comando;
   - matar um pod no meio de uma carga não derruba transferências;
   - um deploy de versão nova, sob carga, não perde nenhuma requisição;
+  - sob carga crescente, o sistema escala sozinho por uma métrica escolhida por você; você
+    mediu quanto tempo leva para escalar e o que acontece com as requisições nesse
+    intervalo;
   - você explica o que o Kubernetes fez por você que o P14 fazia na mão.
 - **Não precisa:** Kubernetes na nuvem (cobra pelo cluster mesmo parado).
 
@@ -494,7 +523,8 @@ chamada.
   o ADR compara). A tela do analista e os arquivos estáticos saem por uma CDN. O WAF fica
   na frente da API.
 - **Pronto quando:** o link público funciona, um merge faz o deploy sem nenhum passo manual,
-  e você sabe quanto custa por mês.
+  e você sabe quanto custa por mês. Derrubar uma zona de disponibilidade inteira não para
+  as transferências, e você explica o que mudou no custo para isso.
 
 ### P41. Recriar tudo do zero
 - **Situação:** o ambiente de nuvem foi apagado e precisa voltar.
@@ -551,7 +581,8 @@ arquitetura. É o treino do critério de domínio.
 
 ### Glossário e leitura
 
-- [Glossário](glossary.md): o termo entra quando aparece num problema, escrito por você.
+- [Glossário](glossary.md): o termo entra quando aparece num problema, rascunhado por mim e
+  revisado por você.
   Quando um algoritmo clássico aparece de verdade no sistema, a entrada marca onde.
 - [Guia de leitura](reading-guide.md): por assunto, consultado depois da sua proposta.
 

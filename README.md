@@ -12,6 +12,7 @@ or under failure, and recorded with its trade-offs.
 - **Incident scenarios:** [`docs/scenarios.md`](docs/scenarios.md)
 - **Terms:** [`docs/glossary.md`](docs/glossary.md)
 - **Reading by topic:** [`docs/reading-guide.md`](docs/reading-guide.md)
+- **Technologies per problem:** [`docs/roadmap.md`](docs/roadmap.md)
 
 ## Stack decided up front
 

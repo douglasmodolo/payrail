@@ -51,7 +51,8 @@ discuti-la, nunca antes: a leitura aprofunda o que apareceu, não substitui pens
 | Avaliar sistemas com LLM | P24–P26 | AIE 3, 4 |
 | Busca e recuperação para LLM (RAG) | P25, P26 | AIE 6 |
 | Processamento em lote | P29 | DDIA 10 · ASDI 10 |
-| Arquivos e entrega de conteúdo | P30, P40 | SDI2 9 · ASDI 12, 13 · SDI1 15 |
+| Arquivos e entrega de conteúdo | P30, P40 | SDI2 9 · ASDI 12, 13 · SDI1 14, 15 |
+| Gerar ids únicos | C2, P33 | SDI1 7 |
 | Replicação e particionamento | P32 | DDIA 5, 6 · SDI1 5, 6 · ASDI 4 |
 | Separar em serviços | P33 | FSA 2, 3, 13, 17, 18 · LDDD 4, 14 · ASDI apêndice A · CA 15–17, 27 |
 | Consistência entre serviços | P34 | DDIA 8, 9 · ASDI 5, apêndice D · LDDD 9 |
@@ -60,6 +61,7 @@ discuti-la, nunca antes: a leitura aprofunda o que apareceu, não substitui pens
 | Observabilidade e alertas | P11, P38, P39 | SDI2 5 · SRE 4, 6 |
 | Incidentes e postmortems | P39, cenários | SRE 15 · RI 2, 6, 12, 15 |
 | Decisões e diagramas de arquitetura | ADRs, C4 | FSA 19–21 · ASDI apêndice C |
+| Desenhar o sistema inteiro em voz alta | critério de domínio | SDI1 3 |
 | Algoritmos que aparecem no sistema | P9, P10, P15, P21, P23, P32 | GA 5, 6, 10 · SDI1 5 |
 | Design de código | sempre | APOSD · CA 7–11 · HFDP · GoF |
 | Mudar código existente com segurança | sempre | WELC |

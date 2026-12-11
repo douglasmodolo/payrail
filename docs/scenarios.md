@@ -36,6 +36,7 @@ Regras:
 | C18 | A configuração que derrubou tudo | P37 | Cloudflare (nov/2025), Google Cloud (jun/2025), CrowdStrike (jul/2024) |
 | C19 | O endereço sumiu | P40 | AWS us-east-1, out/2025 |
 | C20 | O evento mudou de formato | P19 | Padrão comum |
+| C21 | A memória que não volta | P11 | Padrão comum |
 
 ---
 
@@ -153,3 +154,11 @@ Regras:
 - **Prove:** nenhuma notificação se perde nem vai parar na fila de mensagens com falha por
   causa do formato, e você sabe dizer quais mudanças de formato são seguras e quais exigem
   um passo a mais.
+
+### C21. A memória que não volta
+- **Provoque:** peça a outra pessoa (ou ao assistente) para plantar um vazamento de memória
+  na API, numa branch, sem dizer onde: algo que guarda objetos e nunca solta. Rode um teste
+  de carga longo até a instância cair.
+- **Prove:** o painel mostrou a memória subindo antes da queda, você achou a causa a partir
+  de uma captura da memória da JVM (heap dump), e explica o que o coletor de lixo fez e por
+  que não conseguiu liberar aquela memória.

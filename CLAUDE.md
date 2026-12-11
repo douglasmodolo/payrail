@@ -10,6 +10,9 @@ defend every choice in it.
   the end). This is the plan; there is no other.
 - **What was decided and why:** `docs/adr/`. The latest ADR shows how far we have come.
 - **Terms:** `docs/glossary.md`. **Reading by topic:** `docs/reading-guide.md`.
+- **Technologies per problem:** `docs/roadmap.md`. Keep it in step: whenever
+  `docs/problems.md` changes, an ADR picks a tool, or a problem is finished, update the
+  roadmap in the same change. It lists tools only, never the technique a problem is about.
 - **Incident scenarios:** `docs/scenarios.md`; postmortems go in `docs/postmortems/`.
 - The **how** of each problem is not planned ahead: it comes out of discussing that problem.
 
@@ -26,8 +29,11 @@ defend every choice in it.
 - **Small steps, early contact.** Prefer touching a tool early and lightly, then going
   deeper later, over one big late problem.
 - **He writes the domain code by hand**, and also the AI-tooling pieces (hooks, skills,
-  agents, permissions) and the glossary entries. Claude guides, questions and reviews; it
-  does not write them.
+  agents, permissions). Claude guides, questions and reviews; it does not write them.
+- **Claude drafts the glossary entries**, in full (template in `docs/glossary.md`), and he
+  reviews and corrects them. A term tied to a problem's decision is drafted only after his
+  proposal for that problem has been discussed, never before, so the entry never hands
+  over the answer.
 - **Claude may do side work** when asked: CI, Docker/compose, data generators, load-test
   scripts, configuration.
 - No analogies to .NET/C#.
@@ -41,7 +47,7 @@ defend every choice in it.
 3. He records the decision in `docs/adr/NNNN-title.md` (template in `docs/adr/README.md`).
 4. He implements it and proves it with the problem's "pronto quando" (done-when).
 5. If the proof contradicts the decision, a new ADR explains what changed.
-6. New terms go into the glossary, written by him and reviewed by Claude.
+6. New terms go into the glossary, drafted by Claude and reviewed by him.
 7. Any incident scenario this problem unlocks is run, and closed with a postmortem.
 
 One session per problem. What carries over between sessions is the repo, not the chat.
@@ -54,7 +60,7 @@ section (what the AI did, what it got wrong, how it was checked).
 ## Conventions
 
 - Code, names, commits, ADRs and postmortems in English. Conversation, `docs/problems.md`,
-  the scenarios, the glossary and the reading guide in Brazilian Portuguese.
+  the scenarios, the glossary, the reading guide and the roadmap in Brazilian Portuguese.
 - Fixed stack: Java 21, Spring Boot, PostgreSQL, Docker, GitHub Actions. Go, Python and
   Angular only where a problem asks for them. Everything else is decided problem by
   problem.
