@@ -135,7 +135,9 @@ quando ela for atacada.
   simultâneas saindo dela.
 - **Pronto quando:** um teste concorrente mostra o problema acontecendo antes da correção
   (saldo negativo ou dinheiro criado do nada). Depois da correção, o mesmo teste passa
-  sempre. Você mediu o throughput antes e depois e explica a diferença.
+  sempre. Você mediu o throughput antes e depois e explica a diferença. Um segundo teste
+  dispara muitas transferências cruzadas ao mesmo tempo (de A para B e de B para A): nenhuma
+  fica presa esperando a outra, e a soma do dinheiro continua batendo.
 - **Não precisa:** várias instâncias da aplicação (ficam para o P14).
 
 ### P9. O cliente clicou duas vezes
@@ -179,7 +181,9 @@ quando ela for atacada.
   - existe um gerador de dados que você roda e descarta quando quiser;
   - existe um teste de carga que você consegue repetir;
   - você mediu p50, p95 e p99 antes de mexer, definiu uma meta e chegou nela;
-  - você sabe ler o plano de execução das queries principais.
+  - você sabe ler o plano de execução das queries principais;
+  - o extrato é paginado, e você mediu o p99 da primeira página e de uma página distante
+    (por exemplo, a milésima) e explica a diferença.
 - **Não precisa:** mais de um servidor de banco (fica para o P32).
 
 ### P13. Todo mundo consulta o saldo toda hora
@@ -197,7 +201,9 @@ quando ela for atacada.
   - você mata uma instância no meio de um teste de carga, e nenhuma transferência se perde
     nem duplica;
   - os testes do P8, do P9, do P10 e do P13 continuam passando com duas instâncias;
-  - trocar a versão, uma instância por vez, não derruba nenhuma requisição.
+  - trocar a versão, uma instância por vez, não derruba nenhuma requisição;
+  - uma instância que perdeu a conexão com o banco para de receber tráfego sem ser
+    reiniciada em loop, e volta a receber sozinha quando o banco volta.
 - **Não precisa:** nuvem. Tudo roda local.
 
 ### P15. Ninguém mexe no dinheiro dos outros
@@ -210,7 +216,8 @@ quando ela for atacada.
 - **Pronto quando:** existem testes de ataque (sem credencial, com credencial de outra
   pessoa, enumerando ids, rajada de requisições, valor acima do limite, injeção de SQL,
   XSS) e todos são barrados. Você sabe dizer quais foram barrados pelo WAF e quais pelo
-  código.
+  código. Um teste concorrente dispara ao mesmo tempo transferências que, cada uma, cabem
+  no limite diário, mas somadas passam dele: elas nunca passam todas.
 - **Não precisa:** login social, recuperação de senha.
 
 ### P16. Dado sensível ilegível
@@ -231,12 +238,18 @@ quando ela for atacada.
 ### P17. Avisar o destinatário
 - **Situação:** quem recebe uma transferência é notificado. A notificação não pode deixar a
   transferência mais lenta, e nenhuma notificação se perde se o serviço que notifica
-  estiver fora do ar.
+  estiver fora do ar. Um lojista também pode cadastrar um endereço HTTP próprio para ser
+  avisado de cada transferência que recebe.
 - **Restrição:** use Kafka, RabbitMQ ou SQS (no LocalStack). Qual e por quê é decisão sua.
   O notificador é um serviço separado, escrito em Go.
-- **Pronto quando:** você derruba o notificador, faz 1.000 transferências e sobe ele de
-  novo: as 1.000 notificações chegam. A latência da transferência é a mesma com o
-  notificador ligado ou desligado.
+- **Pronto quando:**
+  - você derruba o notificador, faz 1.000 transferências e sobe ele de novo: as 1.000
+    notificações chegam;
+  - a latência da transferência é a mesma com o notificador ligado ou desligado;
+  - com o endereço do lojista fora do ar ou lento, os avisos chegam quando ele volta;
+  - o lojista consegue verificar que o aviso veio mesmo do payrail, e um aviso recebido
+    duas vezes não gera efeito duplo do lado dele (um lojista de teste, escrito por você,
+    prova as duas coisas).
 - **Não precisa:** e-mail ou push de verdade. Um log ou uma tabela de "enviados" basta.
 
 ### P18. Salvou mas não avisou
@@ -289,6 +302,8 @@ chamada.
   - você gera tráfego com fraudes plantadas por você e os casos aparecem na fila da tela;
   - o analista pega um caso para si, e dois analistas nunca pegam o mesmo;
   - um caso pego e abandonado volta para a fila depois de um tempo;
+  - o analista que perdeu o caso (ele voltou à fila e outro pegou) não consegue mais
+    registrar decisão nele, mesmo que a decisão dele chegue atrasada;
   - perder o estado no meio do fluxo (recarregar a página, o BFF reiniciar) não registra
     decisão errada nem pela metade;
   - a decisão do analista fica registrada. As regras são a **baseline**, a régua que a IA
@@ -420,7 +435,9 @@ chamada.
 - **Situação:** o serviço de risco demora 10 segundos para responder, ou cai.
 - **Pronto quando:** você injeta latência e queda de propósito. A transferência se comporta
   do jeito que você decidiu e documentou (bloquear, liberar, enfileirar), e o sistema não
-  esgota threads nem conexões.
+  esgota threads nem conexões. Com a dependência lenta, você mediu quantas transferências
+  simultâneas o sistema aguenta com pelo menos dois modelos de thread do Java e explica a
+  diferença.
 
 ### P36. Um orquestrador de containers
 - **Situação:** os serviços precisam rodar num ambiente que reinicia o que cai, escala e
